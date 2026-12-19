@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Todo Dashboard</title>
+  </head>
+  <body>
+    <h1>All Pending Tasks</h1>
+    <ul id="tasks"></ul>
+
+    <form id="addform">
+      <input type="text" id="taskInput" placeholder="Add a task" required />
+      <button type="submit">Add</button>
+    </form>
+
+    <form id="deleteform">
+      <select id="select"></select>
+      <button type="submit" id="delete-btn">Delete</button>
+    </form>
+
+    <form id="deleteallform">
+      <button type="submit" id="deleteall-btn">Delete All</button>
+    </form>
+
+    <script>
+      //Handles get request on '/todos' endpoint
+      async function loadtodos() {
+        response = await fetch("/todos");
+        data = await response.json();
+
+        //populates dashboard with current todos
+        const list = document.getElementById("tasks");
+        list.style.listStyleType = "none";
+        data.forEach((todo) => {
+          //Creating and formating each list
+          const li = document.createElement("li");
+          li.textContent = todo.id + ". " + todo.task;
+          //Appending li to ul tag
+          list.appendChild(li);
+        });
+
+        //populates dropdown with todo ids
+        let dropdown = document.getElementById("select");
+        data.forEach((todo) => {
+          option = document.createElement("option");
+          option.textContent = todo.id;
+          option.value = todo.id;
+          dropdown.appendChild(option);
+        });
+      }
+      loadtodos();
+
+      //Handles post request at '/todos' endpoint
+      document
+        .getElementById("addform")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const task = document.getElementById("taskInput").value;
+
+          const response = await fetch("/todos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ task: task }),
+          });
+
+          if (response.ok) {
+            location.reload();
+          }
+        });
+
+      //Handles delete request on '/todos' endpoint
+      document
+        .getElementById("deleteform")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const delete_id = document.getElementById("select").value;
+
+          const response = await fetch("/todos", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: delete_id }),
+          });
+
+          if (response.ok) {
+            location.reload();
+          }
+        });
+
+      //Handles delete all button to empty out the database
+      document
+        .getElementById("deleteallform")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+          const response = await fetch("/deleteAll", { method: "DELETE" });
+
+          if (response.ok) {
+            location.reload();
+          }
+        });
+    </script>
+  </body>
+</html>
