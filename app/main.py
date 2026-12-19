@@ -3,8 +3,11 @@ from fastapi.responses import HTMLResponse
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from data import append_todo, fetch_todo, del_todo, count_todo, delAll
+from fastapi.staticfiles import StaticFiles
+
 
 app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 class todo(BaseModel):
     task : str

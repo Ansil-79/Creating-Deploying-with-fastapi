@@ -1,0 +1,90 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f6f7fb;
+  color: #202637;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 680px;
+  margin: 72px auto;
+  padding: 0 22px;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  letter-spacing: -0.04em;
+  margin: 0 0 28px;
+}
+
+#tasks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 30px;
+  background: white;
+  border: 1px solid #e6e8ef;
+  border-radius: 14px;
+  overflow: hidden;
+  min-height: 64px;
+}
+
+#tasks li {
+  padding: 15px 20px;
+  border-bottom: 1px solid #eef0f4;
+  overflow-wrap: anywhere;
+}
+
+#tasks li:last-child { border-bottom: 0; }
+
+form { display: flex; gap: 10px; margin-bottom: 14px; }
+
+input, select, button {
+  font: inherit;
+  border-radius: 9px;
+  min-height: 44px;
+}
+
+input, select {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 13px;
+  border: 1px solid #d9dde7;
+  background: #fff;
+  color: #202637;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #a5b8ff;
+  outline-offset: 1px;
+  border-color: #5277df;
+}
+
+button {
+  padding: 10px 19px;
+  border: 0;
+  background: #315bca;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+button:hover { background: #2449aa; }
+button:focus-visible { outline: 3px solid #a5b8ff; outline-offset: 2px; }
+
+#delete-btn { background: #d86b35; }
+#delete-btn:hover { background: #b95425; }
+
+#deleteall-btn { background: #c83e4a; }
+#deleteall-btn:hover { background: #a72e39; }
+
+#deleteallform { justify-content: flex-end; }
+
+@media (max-width: 480px) {
+  body { margin-top: 38px; }
+  form { gap: 8px; }
+  button { padding-inline: 14px; }
+}
