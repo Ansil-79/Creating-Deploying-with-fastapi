@@ -3,8 +3,38 @@
   <head>
     <title>Todo Dashboard</title>
     <link rel="stylesheet" href="/static/style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      .account {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #edf3ff;
+        color: #1945a3;
+        padding: 6px 14px 6px 6px;
+        border-radius: 24px;
+        font:
+          600 14px system-ui,
+          sans-serif;
+      }
+      #currentUser {
+        max-width: min(45vw, 180px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      body {
+        padding-top: 76px;
+      }
+    </style>
   </head>
   <body>
+    <div class="account">
+      <span id="currentUser"></span>
+    </div>
     <h1>All Pending Tasks</h1>
     <ul id="tasks"></ul>
 
@@ -23,9 +53,14 @@
     </form>
 
     <script>
+      //Fetching username from session/local storage and writing on top right
+      const username = sessionStorage.getItem("username");
+      const currentUser = document.getElementById("currentUser");
+      currentUser.textContent = username;
+
       //Handles get request on '/todos' endpoint
       async function loadtodos() {
-        response = await fetch("/todos");
+        response = await fetch("/todos?username=" + username);
         data = await response.json();
 
         //populates dashboard with current todos
@@ -61,7 +96,10 @@
           const response = await fetch("/todos", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ task: task }),
+            body: JSON.stringify({
+              task: task,
+              username: username,
+            }),
           });
 
           if (response.ok) {
