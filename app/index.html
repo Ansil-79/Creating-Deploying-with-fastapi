@@ -53,14 +53,24 @@
     </form>
 
     <script>
-      //Fetching username from session/local storage and writing on top right
-      const username = sessionStorage.getItem("username");
-      const currentUser = document.getElementById("currentUser");
-      currentUser.textContent = username;
+      //Fetching username from database by validating against sessionId in cookie
+      async function fetchuser() {
+        const resp = await fetch("/currentuser");
+
+        if (resp.status === 401) {
+          alert("Invalid or expired session");
+          window.location.href = "/login";
+          return;
+        }
+        const username = await resp.json();
+        const currentUser = document.getElementById("currentUser");
+        currentUser.textContent = username;
+      }
+      fetchuser();
 
       //Handles get request on '/todos' endpoint
       async function loadtodos() {
-        response = await fetch("/todos?username=" + username);
+        response = await fetch("/todos");
         data = await response.json();
 
         //populates dashboard with current todos
@@ -98,7 +108,6 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               task: task,
-              username: username,
             }),
           });
 
@@ -118,7 +127,9 @@
           const response = await fetch("/todos", {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: delete_id }),
+            body: JSON.stringify({
+              id: delete_id,
+            }),
           });
 
           if (response.ok) {
@@ -131,7 +142,9 @@
         .getElementById("deleteallform")
         .addEventListener("submit", async function (event) {
           event.preventDefault();
-          const response = await fetch("/deleteAll", { method: "DELETE" });
+          const response = await fetch("/deleteAll", {
+            method: "DELETE",
+          });
 
           if (response.ok) {
             location.reload();

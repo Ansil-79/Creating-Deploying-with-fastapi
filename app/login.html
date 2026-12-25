@@ -65,6 +65,13 @@
             password: password,
           }),
         });
+
+        //Error thrown if user already exist by that username
+        if (response.status === 409) {
+          alert("Username already exists");
+          return;
+        }
+
         if (response.ok) {
           alert("User Created");
           location.reload();
@@ -95,7 +102,6 @@
           location.reload();
         } else if (data == 1) {
           alert("Welcome");
-          sessionStorage.setItem("username", username);
           window.location.href = "/home";
         }
       });
