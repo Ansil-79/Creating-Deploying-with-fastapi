@@ -2,7 +2,7 @@ import sqlite3
 import secrets
 from datetime import datetime, timedelta, timezone
 
-SESSION_TTL_SECONDS = 60
+SESSION_TTL_SECONDS = 120
 
 connection = sqlite3.connect("app/todos.db", check_same_thread=False)
 
@@ -46,6 +46,11 @@ def check_session(sessionId: str):
             return None
         else:
             return name
+
+
+def terminate_session(sessionId: str):
+    connection.execute("delete from sessions where sessionId = ?", (sessionId,))
+    connection.commit()
 
 
 # TABLE USERS

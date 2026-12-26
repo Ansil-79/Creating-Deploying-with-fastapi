@@ -13,6 +13,7 @@ from data import (
     check_session,
     username_existence_check,
     get_stored_hash,
+    terminate_session,
 )
 from fastapi import Request, Response, HTTPException
 from argon2 import PasswordHasher
@@ -154,3 +155,18 @@ def delete_todo(info: deltodo, request: Request):
 def deleteAll(request: Request):
     username = authenticateSession(request)
     delAll(username)
+
+
+#
+#
+#
+#
+
+
+# Endpoint that handles logout
+@app.post("/logout")
+def logout(request: Request, response: Response):
+    sessionId = request.cookies.get("sessionId")
+    if sessionId:
+        response.delete_cookie("sessionId")
+    terminate_session(sessionId)

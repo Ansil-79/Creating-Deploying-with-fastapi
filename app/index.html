@@ -52,6 +52,10 @@
       <button type="submit" id="deleteall-btn">Delete All</button>
     </form>
 
+    <form id="logout">
+      <button type="submit">Logout</button>
+    </form>
+
     <script>
       //Fetching username from database by validating against sessionId in cookie
       async function fetchuser() {
@@ -148,6 +152,22 @@
 
           if (response.ok) {
             location.reload();
+          }
+        });
+
+      //Handles logout
+      document
+        .getElementById("logout")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const response = await fetch("/logout", {
+            method: "POST",
+          });
+
+          if (response.ok) {
+            alert("Logged out");
+            window.location.href = "/login";
           }
         });
     </script>
