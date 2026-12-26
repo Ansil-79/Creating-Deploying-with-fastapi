@@ -8,18 +8,29 @@ from data import (
     del_todo,
     count_todo,
     delAll,
-    check_user,
     create_user,
     create_session,
     check_session,
     username_existence_check,
+    get_stored_hash,
 )
 from fastapi import Request, Response, HTTPException
 from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+#
+#
+#
+#
 
 ph = PasswordHasher()
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+#
+#
+#
+#
 
 
 class todo(BaseModel):
@@ -35,6 +46,13 @@ class credentials(BaseModel):
     password: str
 
 
+#
+#
+#
+#
+
+
+# Important Functions
 # Session authenticating: whether session from cookie exists on the database
 def authenticateSession(request: Request):
     idfromcookie = request.cookies.get("sessionId")
@@ -46,24 +64,39 @@ def authenticateSession(request: Request):
     return username
 
 
+#
+#
+#
+#
+
+
 # Endpoints handling login and signups
 @app.get("/", response_class=FileResponse)
 def loginpage():
     return "app/login.html"
 
 
-@app.post("/login")
-def login(cred: credentials, response: Response):
-    validity = check_user(cred.username, cred.password)
-    if validity == 1:
-        sessionId = create_session(cred.username)
-        response.set_cookie("sessionId", sessionId, httponly=True, secure=True)
-    return validity
-
-
+# If, just in case, direct get request on /login endpoint
 @app.get("/login")
 def get_login():
     return FileResponse("app/login.html")
+
+
+@app.post("/login")
+def login(cred: credentials, response: Response):
+    storedhash = get_stored_hash(cred.username)
+    if storedhash is None:
+        return -1
+
+    try:
+        ph.verify(storedhash, cred.password)
+    except VerifyMismatchError:
+        return 0
+
+    sessionId = create_session(cred.username)
+    response.set_cookie("sessionId", sessionId, httponly=True, secure=True)
+
+    return 1
 
 
 @app.post("/signup")
@@ -72,7 +105,7 @@ def signup(cred: credentials):
     if username_existence_check(cred.username):
         raise HTTPException(status_code=409, detail="Username already exists")
 
-    create_user(cred.username, cred.password)
+    create_user(cred.username, ph.hash(cred.password))
 
 
 # Todo list is displayed at "todos" endpoint. The data from that endpoint is fetched into "/home" endpoint, and displayed beautifully. This is a way to display two different types of responses in single endpoint (todolist which is json format and the heading which is html response)
@@ -101,6 +134,12 @@ def get_todos(request: Request):
 def add_todo(todo: todo, request: Request):
     username = authenticateSession(request)
     append_todo(todo.task, username)
+
+
+#
+#
+#
+#
 
 
 # Endpoint to handle delete request on '/todos' endpoint: deletes the stated todo from the database and updates the browswer

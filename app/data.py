@@ -56,22 +56,6 @@ def create_user(username: str, password: str):
     connection.commit()
 
 
-def check_user(username: str, password: str):
-    response = connection.execute("select * from users where username = ?", (username,))
-    user = response.fetchone()
-
-    if not user:
-        return -1
-    elif user[1] != username and user[2] == password:
-        return -1
-    elif user[1] == username and user[2] == password:
-        return 1
-    elif user[1] == username and user[2] != password:
-        return 0
-    else:
-        return 0
-
-
 def username_existence_check(username: str):
     result = connection.execute(
         "SELECT 1 FROM users WHERE username = ?", (username,)
@@ -80,6 +64,16 @@ def username_existence_check(username: str):
     if result:
         return True
     return False
+
+
+def get_stored_hash(username: str):
+    storedHash = connection.execute(
+        "select * from users where username = ?", (username,)
+    ).fetchone()
+
+    if storedHash is None:
+        return None
+    return storedHash[2]
 
 
 # TABLE TODOS
