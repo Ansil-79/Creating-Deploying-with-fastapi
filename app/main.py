@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from data import (
     append_todo,
@@ -113,8 +113,14 @@ def signup(cred: credentials):
 
 
 @app.get("/home")
-def dashboard():
-    return FileResponse("app/index.html")
+def dashboard(request: Request):
+    sessionId = request.cookies.get("sessionId")
+    username = check_session(sessionId)
+
+    if username is None:
+        return RedirectResponse("/login")
+
+    return FileResponse("app/index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/currentuser")
